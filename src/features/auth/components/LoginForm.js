@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { loginSchema } from "../schemas/loginSchema";
 import useLogin from "../hooks/useLogin";
-import  useAuth  from "../hooks/useAuth";
+import useAuth from "../hooks/useAuth";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,92 +40,54 @@ export default function LoginForm() {
       return;
     }
 
-    // Login succeeded, wait for auth state to update
     setLoginSuccess(true);
   }
 
-  // Redirect based on role after login
-  // We use useEffect to wait for the auth context to update with user and profile
-  // and loginSuccess flag to be true.
-  // Note: authLoading might be true while waiting for session to load.
-  if (loginSuccess && user && profile && !authLoading) {
-    // Redirect based on role
-    let redirectTo = "/dashboard"; // default
-    if (profile.role === "super_admin") {
-      redirectTo = "/super-admin";
-    } else if (profile.role === "admin") {
-      redirectTo = "/school-admin";
-    } else if (profile.role === "teacher") {
-      redirectTo = "/teacher";
-    } else if (profile.role === "student") {
-      redirectTo = "/student";
+  // Redirect based on role after login — runs AFTER render, not during it
+  useEffect(() => {
+    if (loginSuccess && user && profile && !authLoading) {
+      let redirectTo = "/dashboard";
+      if (profile.role === "super_admin") {
+        redirectTo = "/super-admin";
+      } else if (profile.role === "admin") {
+        redirectTo = "/school-admin";
+      } else if (profile.role === "teacher") {
+        redirectTo = "/teacher";
+      } else if (profile.role === "student") {
+        redirectTo = "/student";
+      }
+      router.push(redirectTo);
+      setLoginSuccess(false);
     }
-    router.push(redirectTo);
-    // Reset loginSuccess to prevent redirect loop
-    setLoginSuccess(false);
-  }
-
-  if (authLoading && !loginSuccess) {
-    // Show loading state in the button via the loginLoading from useLogin
-    // We don't need to show extra loading here.
-  }
+  }, [loginSuccess, user, profile, authLoading, router]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl">
-          School ERP Login
-        </CardTitle>
+        <CardTitle className="text-2xl">School ERP Login</CardTitle>
       </CardHeader>
 
       <CardContent>
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-5"
-        >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <div>
             <Label>Email</Label>
-
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              {...register("email")}
-            />
-
+            <Input type="email" placeholder="Enter your email" {...register("email")} />
             {errors.email && (
-              <p className="mt-1 text-sm text-red-500">
-                {errors.email.message}
-              </p>
+              <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
             )}
           </div>
 
           <div>
             <Label>Password</Label>
-
-            <Input
-              type="password"
-              placeholder="Enter your password"
-              {...register("password")}
-            />
-
+            <Input type="password" placeholder="Enter your password" {...register("password")} />
             {errors.password && (
-              <p className="mt-1 text-sm text-red-500">
-                {errors.password.message}
-              </p>
+              <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>
             )}
           </div>
 
-          {error && (
-            <p className="text-sm text-red-500">
-              {error}
-            </p>
-          )}
+          {error && <p className="text-sm text-red-500">{error}</p>}
 
-          <Button
-            className="w-full"
-            disabled={loginLoading}
-            type="submit"
-          >
+          <Button className="w-full" disabled={loginLoading} type="submit">
             {loginLoading ? "Signing in..." : "Login"}
           </Button>
         </form>

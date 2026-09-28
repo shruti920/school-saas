@@ -28,7 +28,7 @@ export default function SchoolAdminDashboard() {
 
   // Process real data for charts - use deterministic values based on actual data
   const generateChartData = React.useCallback((baseValue, variance, count = 7) => {
-    if (!baseValue) return Array(count).fill(0);
+    if (!baseValue || baseValue === 0) return Array(count).fill(0);
     return Array.from({ length: count }, (_, i) => {
       // Create deterministic variation based on index to avoid Math.random in render
       const varianceFactor = 0.8 + (Math.sin(i) * 0.2); // Deterministic variation

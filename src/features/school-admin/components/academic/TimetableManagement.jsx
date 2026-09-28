@@ -42,31 +42,27 @@ export default function TimetableManagement() {
         setLoadingOptions(true);
         // Fetch all needed data in parallel
         const [
-          classesRes,
-          subjectsRes,
+          academicData,
           teachersRes,
           yearsRes
         ] = await Promise.all([
           schoolAdminService.getAcademicData(schoolId),
-          schoolAdminService.getAcademicData(schoolId),
-          schoolAdminService.getAcademicData(schoolId), // This needs to be changed to fetch teachers properly
+          schoolAdminService.getTeachers(schoolId),
           schoolAdminService.getAcademicYears(schoolId)
         ]);
 
-        // Extract data from the combined response
-        setClasses(classesRes.classes || []);
+        // Extract data from academicData
+        setClasses(academicData.classes || []);
         // Flatten sections from classes
         const allSections = [];
-        classesRes.classes?.forEach(cls => {
+        academicData.classes?.forEach(cls => {
           cls.sections?.forEach(sec => {
             allSections.push({ ...sec, class_name: cls.name });
           });
         });
         setSections(allSections);
-        setSubjects(subjectsRes.subjects || []);
-        // Teachers would come from profiles with role teacher
-        // For now, we'll fetch teachers separately since getAcademicData doesn't return them
-        setTeachers([]); // Placeholder - would need proper service method
+        setSubjects(academicData.subjects || []);
+        setTeachers(teachersRes || []);
         setAcademicYears(yearsRes || []);
       } catch (err) {
         console.error("Error fetching options:", err);
@@ -118,6 +114,32 @@ export default function TimetableManagement() {
       }
       if (!editSlotData.academic_year) {
         toast.error("Academic year is required");
+        return;
+      }
+
+      // Check for duplicate slot (same section, day, period, academic year)
+      const duplicateSlot = timetableSlots?.find(slot =>
+        slot.section_id === editSlotData.section_id &&
+        parseInt(slot.day_of_week) === parseInt(editSlotData.day_of_week) &&
+        parseInt(slot.period_number) === parseInt(editSlotData.period_number) &&
+        slot.academic_year === editSlotData.academic_year
+      );
+
+      if (duplicateSlot) {
+        toast.error("A timetable slot already exists for this section, day, period, and academic year");
+        return;
+      }
+
+      // Check for teacher conflict (same teacher, day, period, academic year)
+      const teacherConflict = timetableSlots?.find(slot =>
+        slot.teacher_profile_id === editSlotData.teacher_profile_id &&
+        parseInt(slot.day_of_week) === parseInt(editSlotData.day_of_week) &&
+        parseInt(slot.period_number) === parseInt(editSlotData.period_number) &&
+        slot.academic_year === editSlotData.academic_year
+      );
+
+      if (teacherConflict) {
+        toast.error("The selected teacher already has a class at this day, period, and academic year");
         return;
       }
 
@@ -180,6 +202,34 @@ export default function TimetableManagement() {
       }
       if (!editSlotData.academic_year) {
         toast.error("Academic year is required");
+        return;
+      }
+
+      // Check for duplicate slot (same section, day, period, academic year) - excluding current slot
+      const duplicateSlot = timetableSlots?.find(slot =>
+        slot.id !== editingSlotId &&
+        slot.section_id === editSlotData.section_id &&
+        parseInt(slot.day_of_week) === parseInt(editSlotData.day_of_week) &&
+        parseInt(slot.period_number) === parseInt(editSlotData.period_number) &&
+        slot.academic_year === editSlotData.academic_year
+      );
+
+      if (duplicateSlot) {
+        toast.error("A timetable slot already exists for this section, day, period, and academic year");
+        return;
+      }
+
+      // Check for teacher conflict (same teacher, day, period, academic year) - excluding current slot
+      const teacherConflict = timetableSlots?.find(slot =>
+        slot.id !== editingSlotId &&
+        slot.teacher_profile_id === editSlotData.teacher_profile_id &&
+        parseInt(slot.day_of_week) === parseInt(editSlotData.day_of_week) &&
+        parseInt(slot.period_number) === parseInt(editSlotData.period_number) &&
+        slot.academic_year === editSlotData.academic_year
+      );
+
+      if (teacherConflict) {
+        toast.error("The selected teacher already has a class at this day, period, and academic year");
         return;
       }
 

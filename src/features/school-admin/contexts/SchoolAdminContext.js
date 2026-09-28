@@ -1,8 +1,11 @@
 "use client"
 
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { schoolAdminService } from "@/features/school-admin/services/schoolAdminService";
 import { createClient } from "@/lib/supabase/client";
+
+// Create a single Supabase client instance to prevent recreation on every render
+const supabase = createClient();
 
 // Create context
 export const SchoolAdminContext = createContext();
@@ -19,16 +22,13 @@ export const SchoolAdminProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [schoolId, setSchoolId] = useState(null);
-
-  // Create Supabase client
-  const supabase = createClient();
+  const channelRef = useRef(null);
 
   // Set up auth listener to update schoolId
   useEffect(() => {
     const getSession = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        // Get school_id from profiles table
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('school_id')
@@ -50,7 +50,6 @@ export const SchoolAdminProvider = ({ children }) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         if (session?.user) {
-          // Get school_id from profiles table
           const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('school_id')
@@ -71,7 +70,7 @@ export const SchoolAdminProvider = ({ children }) => {
     return () => {
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, []);
 
   // Fetch functions
   const fetchDashboardData = useCallback(async () => {
@@ -146,7 +145,7 @@ export const SchoolAdminProvider = ({ children }) => {
       console.error('Error fetching school profile:', err);
       setSchoolProfile(null);
     }
-  }, [schoolId, supabase]);
+  }, [schoolId]);
 
   const fetchReadinessStatus = useCallback(async () => {
     if (!schoolId) {
@@ -161,6 +160,24 @@ export const SchoolAdminProvider = ({ children }) => {
     } catch (err) {
       setError(err);
       setReadinessStatus(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [schoolId]);
+
+  const fetchSetupSteps = useCallback(async () => {
+    if (!schoolId) {
+      setError(new Error("School ID not available"));
+      return;
+    }
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await schoolAdminService.getSetupSteps(schoolId);
+      setSetupSteps(data);
+    } catch (err) {
+      setError(err);
+      setSetupSteps([]);
     } finally {
       setLoading(false);
     }
@@ -201,9 +218,29 @@ export const SchoolAdminProvider = ({ children }) => {
 
   // Realtime updates for school admin data
   useEffect(() => {
-    if (!schoolId) return;
+    // Always clear out any previously tracked channel first
+    if (channelRef.current) {
+      supabase.removeChannel(channelRef.current);
+      channelRef.current = null;
+    }
 
+    if (!schoolId) {
+      return;
+    }
+
+    // Defensive: remove any stale channel with this topic that might still
+    // be registered from a previous effect run (e.g. React Strict Mode
+    // double-invoking effects in development)
+    const staleChannel = supabase
+      .getChannels()
+      .find((ch) => ch.topic === `realtime:school-admin-${schoolId}`);
+    if (staleChannel) {
+      supabase.removeChannel(staleChannel);
+    }
+
+    // Create a new channel for this schoolId
     const channel = supabase.channel(`school-admin-${schoolId}`);
+
     const tables = [
       "classes",
       "sections",
@@ -232,11 +269,15 @@ export const SchoolAdminProvider = ({ children }) => {
     });
 
     channel.subscribe();
+    channelRef.current = channel;
 
     return () => {
-      channel.unsubscribe();
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current);
+        channelRef.current = null;
+      }
     };
-  }, [schoolId, loadAllData, supabase]);
+  }, [schoolId, loadAllData]);
 
   // Context value
   const value = {

@@ -146,8 +146,7 @@ export const schoolAdminService = {
         .insert({
           school_id,
           name: subjectData.name,
-          code: subjectData.code,
-          periods_per_week: subjectData.periodsPerWeek || 4
+          code: subjectData.code
         })
         .select()
         .single();
@@ -166,8 +165,7 @@ export const schoolAdminService = {
         .from("subjects")
         .update({
           name: subjectData.name,
-          code: subjectData.code,
-          periods_per_week: subjectData.periodsPerWeek || 4
+          code: subjectData.code
         })
         .eq("id", subjectId)
         .select()
@@ -262,7 +260,7 @@ export const schoolAdminService = {
         supabase.from("hostel_rooms").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("fee_structures").select("id", { count: "exact", head: true }).eq("school_id", school_id),
-        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("school_id", school_id).in("role", ["admin", "teacher", "accountant", "front_office", "librarian", "transport_manager"]),
+        supabase.from("profiles").select("id", { count: "exact", head: true }).eq("school_id", school_id).in("role", ["admin", "teacher", "accountant", "front_office", "librarian", "transport_manager"])
       ]);
 
       return {
@@ -270,11 +268,11 @@ export const schoolAdminService = {
           { id: 1, name: "Classrooms", count: classesCount.count || 0, status: classesCount.count > 0 ? "Configured" : "Pending" },
           { id: 2, name: "Transport Routes", count: transportCount.count || 0, status: transportCount.count > 0 ? "Configured" : "Pending" },
           { id: 3, name: "Library Books", count: libraryCount.count || 0, status: libraryCount.count > 0 ? "Configured" : "Pending" },
-          { id: 4, name: "Hostel Rooms", count: hostelCount.count || 0, status: hostelCount.count > 0 ? "Configured" : "Pending" },
+          { id: 4, name: "Hostel Rooms", count: hostelCount.count || 0, status: hostelCount.count > 0 ? "Configured" : "Pending" }
         ],
         departments: [
           { id: 1, name: "Subjects", hod: "Academic", faculty: subjectsCount.count || 0, students: 0 },
-          { id: 2, name: "Teachers", hod: "Staff", faculty: staffCount.count || 0, students: 0 },
+          { id: 2, name: "Teachers", hod: "Staff", faculty: staffCount.count || 0, students: 0 }
         ],
         policies: [
           { id: 1, name: "Notifications", lastUpdated: null, version: notificationsCount.count > 0 ? "Enabled" : "Not configured" },
@@ -301,7 +299,7 @@ export const schoolAdminService = {
         supabase.from("hostel_rooms").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("library_books").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("school_id", school_id),
-        supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("school_id", school_id),
+        supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("school_id", school_id)
       ]);
 
       const academicComplete = classesResponse.count > 0 && sectionsResponse.count > 0 && subjectsResponse.count > 0;
@@ -344,7 +342,7 @@ export const schoolAdminService = {
         supabase.from("hostel_rooms").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("library_books").select("id", { count: "exact", head: true }).eq("school_id", school_id),
         supabase.from("notifications").select("id", { count: "exact", head: true }).eq("school_id", school_id),
-        supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("school_id", school_id),
+        supabase.from("timetable_slots").select("id", { count: "exact", head: true }).eq("school_id", school_id)
       ]);
 
       const checks = [
@@ -490,6 +488,24 @@ export const schoolAdminService = {
     }
   },
 
+  updateTransportRoute: async (routeId, routeData) => {
+    try {
+      const { data, error } = await supabase.from("transport_routes").update({
+        route_name: routeData.route_name,
+        vehicle_number: routeData.vehicle_number,
+        driver_name: routeData.driver_name,
+        driver_phone: routeData.driver_phone,
+        capacity: routeData.capacity
+      }).eq("id", routeId).select().single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error updating transport route:", error);
+      throw error;
+    }
+  },
+
   deleteTransportRoute: async (routeId) => {
     try {
       const { error } = await supabase.from("transport_routes").delete().eq("id", routeId);
@@ -543,7 +559,8 @@ export const schoolAdminService = {
     }
   },
 
-  // Academic year methods
+  // Academic year methods - COMMENTED OUT AS TABLE DOES NOT EXIST IN SCHEMA
+  /*
   getAcademicYears: async (school_id) => {
     try {
       const { data, error } = await supabase
@@ -718,6 +735,7 @@ export const schoolAdminService = {
       throw error;
     }
   },
+  */
 
   // Utility functions
   formatCurrency: (amount) => {
@@ -733,6 +751,253 @@ export const schoolAdminService = {
       month: 'short',
       day: 'numeric'
     });
+  },
+
+  getTeachers: async (school_id) => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id,full_name,role")
+        .eq("school_id", school_id)
+        .eq("role", "teacher");
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching teachers:", error);
+      throw error;
+    }
+  },
+
+  // Library
+  getLibraryBooks: async (school_id) => {
+    try {
+      const { data, error } = await supabase
+        .from("library_books")
+        .select("*")
+        .eq("school_id", school_id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching library books:", error);
+      throw error;
+    }
+  },
+
+  createLibraryBook: async (school_id, bookData) => {
+    try {
+      const { data, error } = await supabase
+        .from("library_books")
+        .insert({
+          school_id,
+          title: bookData.title,
+          author: bookData.author,
+          isbn: bookData.isbn,
+          category: bookData.category,
+          total_copies: bookData.total_copies,
+          available_copies: bookData.available_copies
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error creating library book:", error);
+      throw error;
+    }
+  },
+
+  updateLibraryBook: async (bookId, bookData) => {
+    try {
+      const { data, error } = await supabase
+        .from("library_books")
+        .update({
+          title: bookData.title,
+          author: bookData.author,
+          isbn: bookData.isbn,
+          category: bookData.category,
+          total_copies: bookData.total_copies,
+          available_copies: bookData.available_copies
+        })
+        .eq("id", bookId)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error updating library book:", error);
+      throw error;
+    }
+  },
+
+  deleteLibraryBook: async (bookId) => {
+    try {
+      const { error } = await supabase
+        .from("library_books")
+        .delete()
+        .eq("id", bookId);
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error("Error deleting library book:", error);
+      throw error;
+    }
+  },
+
+  // Hostel
+  getHostelRooms: async (school_id) => {
+    try {
+      const { data, error } = await supabase
+        .from("hostel_rooms")
+        .select("*")
+        .eq("school_id", school_id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching hostel rooms:", error);
+      throw error;
+    }
+  },
+
+  createHostelRoom: async (school_id, roomData) => {
+    try {
+      const { data, error } = await supabase
+        .from("hostel_rooms")
+        .insert({
+          school_id,
+          block_name: roomData.block_name,
+          room_number: roomData.room_number,
+          capacity: roomData.capacity,
+          warden_profile_id: roomData.warden_profile_id || null
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error creating hostel room:", error);
+      throw error;
+    }
+  },
+
+  updateHostelRoom: async (roomId, roomData) => {
+    try {
+      const { data, error } = await supabase
+        .from("hostel_rooms")
+        .update({
+          block_name: roomData.block_name,
+          room_number: roomData.room_number,
+          capacity: roomData.capacity,
+          warden_profile_id: roomData.warden_profile_id || null
+        })
+        .eq("id", roomId)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error updating hostel room:", error);
+      throw error;
+    }
+  },
+
+  deleteHostelRoom: async (roomId) => {
+    try {
+      const { error } = await supabase
+        .from("hostel_rooms")
+        .delete()
+        .eq("id", roomId);
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error("Error deleting hostel room:", error);
+      throw error;
+    }
+  },
+
+  // Student management
+  getStudents: async (school_id) => {
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .select(`
+          *,
+          class:classes(name),
+          section:sections(name)
+        `)
+        .eq("school_id", school_id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      throw error;
+    }
+  },
+
+  createStudent: async (school_id, studentData) => {
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .insert({
+          school_id,
+          full_name: `${studentData.first_name} ${studentData.last_name}`.trim(),
+          date_of_birth: studentData.date_of_birth,
+          gender: studentData.gender,
+          admission_date: studentData.admission_date,
+          admission_no: studentData.admission_no || studentData.student_id, // Support both for backward compatibility
+          class_id: studentData.class_id,
+          section_id: studentData.section_id
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error creating student:", error);
+      throw error;
+    }
+  },
+
+  updateStudent: async (studentId, studentData) => {
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .update({
+          full_name: `${studentData.first_name} ${studentData.last_name}`.trim(),
+          date_of_birth: studentData.date_of_birth,
+          gender: studentData.gender,
+          admission_date: studentData.admission_date,
+          admission_no: studentData.admission_no || studentData.student_id, // Support both for backward compatibility
+          class_id: studentData.class_id,
+          section_id: studentData.section_id
+        })
+        .eq("id", studentId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error("Error updating student:", error);
+      throw error;
+    }
+  },
+
+  deleteStudent: async (studentId) => {
+    try {
+      const { error } = await supabase
+        .from("students")
+        .delete()
+        .eq("id", studentId);
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error("Error deleting student:", error);
+      throw error;
+    }
   }
 };
 
@@ -745,6 +1010,7 @@ export const {
   getReadinessStatus,
   formatCurrency,
   formatDate,
+  getTeachers,
   // Class management
   createClass,
   updateClass,
@@ -764,15 +1030,31 @@ export const {
   deleteTimetableSlot,
   getTransportData,
   createTransportRoute,
+  updateTransportRoute,
   deleteTransportRoute,
+  // Library
+  getLibraryBooks,
+  createLibraryBook,
+  updateLibraryBook,
+  deleteLibraryBook,
+  // Hostel
+  getHostelRooms,
+  createHostelRoom,
+  updateHostelRoom,
+  deleteHostelRoom,
   // School profile
   getSchool,
   updateSchool,
-  // Academic year
-  getAcademicYears,
-  getCurrentAcademicYear,
-  createAcademicYear,
-  updateAcademicYear,
-  deleteAcademicYear,
-  setCurrentAcademicYear
+  // Academic year (commented out as table doesn't exist)
+  // getAcademicYears,
+  // getCurrentAcademicYear,
+  // createAcademicYear,
+  // updateAcademicYear,
+  // deleteAcademicYear,
+  // setCurrentAcademicYear,
+  // Student management
+  getStudents,
+  createStudent,
+  updateStudent,
+  deleteStudent
 } = schoolAdminService;

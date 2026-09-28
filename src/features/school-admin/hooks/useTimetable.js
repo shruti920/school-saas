@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useContext } from "react";
 import { schoolAdminService } from "@/features/school-admin/services/schoolAdminService";
 import { SchoolAdminContext } from "@/features/school-admin/contexts/SchoolAdminContext";

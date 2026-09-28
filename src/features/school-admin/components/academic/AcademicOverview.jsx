@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableHeader, TableBody, TableRow, TableCell } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from "@/components/ui/table";
 import { Users, Calendar, Banknote, Building, Bus, Bed, BookOpen, Bell, GraduationCap, List } from "lucide-react";
 import { useAcademicData } from "@/features/school-admin/hooks/useSchoolAdminData";
 import { schoolAdminService } from "@/features/school-admin/services/schoolAdminService";
@@ -155,23 +155,23 @@ export default function AcademicOverview() {
           </CardHeader>
           <CardContent>
             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHeader className="w-1/3">Subject</TableHeader>
-                  <TableHeader className="w-1/3">Classes</TableHeader>
-                  <TableHeader className="w-1/3">Assigned Teacher</TableHeader>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {processedSubjects.map((subject, index) => (
-                  <TableRow key={index}>
-                    <TableCell>{subject.name}</TableCell>
-                    <TableCell>{subject.classes}</TableCell>
-                    <TableCell>{subject.teacher}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead className="w-1/3">Subject</TableHead>
+      <TableHead className="w-1/3">Classes</TableHead>
+      <TableHead className="w-1/3">Assigned Teacher</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {processedSubjects.map((subject, index) => (
+      <TableRow key={index}>
+        <TableCell>{subject.name}</TableCell>
+        <TableCell>{subject.classes}</TableCell>
+        <TableCell>{subject.teacher}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
           </CardContent>
         </Card>
       </div>
@@ -182,23 +182,23 @@ export default function AcademicOverview() {
         </CardHeader>
         <CardContent>
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHeader className="w-1/3">Exam Name</TableHeader>
-                <TableHeader className="w-1/3">Date</TableHeader>
-                <TableHeader className="w-1/3">Applicable Classes</TableHeader>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {processedExams.map((exam, index) => (
-                <TableRow key={index}>
-                  <TableCell>{exam.name}</TableCell>
-                  <TableCell>{exam.date}</TableCell>
-                  <TableCell>{exam.classes}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead className="w-1/3">Exam Name</TableHead>
+      <TableHead className="w-1/3">Date</TableHead>
+      <TableHead className="w-1/3">Applicable Classes</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {processedExams.map((exam, index) => (
+      <TableRow key={index}>
+        <TableCell>{exam.name}</TableCell>
+        <TableCell>{exam.date}</TableCell>
+        <TableCell>{exam.classes}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
         </CardContent>
       </Card>
     </div>

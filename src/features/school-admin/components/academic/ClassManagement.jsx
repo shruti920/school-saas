@@ -15,8 +15,7 @@ export default function ClassManagement() {
   const [editingClassId, setEditingClassId] = React.useState(null);
   const [editClassData, setEditClassData] = React.useState({
     name: "",
-    stream: "",
-    capacity: 30
+    sort_order: 0
   });
 
   const handleAddClass = async () => {
@@ -32,7 +31,7 @@ export default function ClassManagement() {
       // Call the service to create a class
       await schoolAdminService.createClass(schoolId, {
         name: editClassData.name,
-        sort_order: 0 // Default sort order, could be calculated based on existing classes
+        sort_order: editClassData.sort_order || 0
       });
 
       toast.success("Class added successfully!");
@@ -56,8 +55,7 @@ export default function ClassManagement() {
       // Call the service to update the class
       await schoolAdminService.updateClass(classId, {
         name: editClassData.name,
-        stream: editClassData.stream,
-        capacity: editClassData.capacity
+        sort_order: editClassData.sort_order || 0
       });
 
       toast.success("Class updated successfully!");
@@ -122,13 +120,6 @@ export default function ClassManagement() {
               </h3>
               <p className="text-sm text-muted-foreground">Total Sections</p>
             </div>
-            <div className="bg-primary/10 p-4 rounded-lg">
-              <h3 className="font-semibold text-primary">
-                {/* Count unique streams - in a real app this would come from a stream/class stream table */}
-                {[...new Set(classes.map(cls => cls.stream || 'General'))].length}
-              </h3>
-              <p className="text-sm text-muted-foreground">Streams</p>
-            </div>
           </div>
 
           {/* Classes Table */}
@@ -136,12 +127,11 @@ export default function ClassManagement() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHeader className="w-1/6">Class Name</TableHeader>
-                  <TableHeader className="w-1/6">Sections</TableHeader>
-                  <TableHeader className="w-1/6">Total Students</TableHeader>
-                  <TableHeader className="w-1/6">Class Teacher</TableHeader>
-                  <TableHeader className="w-1/6">Stream</TableHeader>
-                  <TableHeader className="w-1/6">Actions</TableHeader>
+                  <TableHeader className="w-1/5">Class Name</TableHeader>
+                  <TableHeader className="w-1/5">Sections</TableHeader>
+                  <TableHeader className="w-1/5">Total Students</TableHeader>
+                  <TableHeader className="w-1/5">Class Teacher</TableHeader>
+                  <TableHeader className="w-1/5">Actions</TableHeader>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -157,10 +147,6 @@ export default function ClassManagement() {
                       ) : (
                         <span className="text-xs text-muted-foreground">Not assigned</span>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      {/* We would need to get stream from a separate table or field */}
-                      <span className="text-xs text-muted-foreground">{cls.stream || 'General'}</span>
                     </TableCell>
                     <TableCell className="flex justify-end space-x-2">
                       {editingClassId === cls.id ? (
@@ -185,8 +171,7 @@ export default function ClassManagement() {
                               setEditingClassId(cls.id);
                               setEditClassData({
                                 name: cls.name,
-                                stream: cls.stream || '',
-                                capacity: cls.capacity || 30
+                                sort_order: cls.sort_order || 0
                               });
                             }}
                             className="px-3 py-1 bg-primary/10 text-primary text-xs rounded-hover hover:bg-primary/20 transition-colors"
