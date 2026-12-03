@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# School SaaS — School Administration Platform
 
-## Getting Started
+A role-oriented school management application built with Next.js and Supabase, designed to organize school operations and academic data.
 
-First, run the development server:
+![Next.js](https://img.shields.io/badge/Next.js-18181B?style=flat-square&logo=nextdotjs&logoColor=white) ![Supabase](https://img.shields.io/badge/Supabase-15803D?style=flat-square&logo=supabase&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Scope and development status
+
+The codebase separates authentication, school administration and super-administration. The project's [development progress](PROGRESS.md) documents work on school profiles, academic years, classes, sections, subjects, timetables, library and transport management. This is an evolving project; consult that file for module-level implementation status.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Next.js application"] --> B["Authentication"]
+    B --> C["School admin"]
+    B --> D["Super admin"]
+    C --> E["Supabase services"]
+    D --> E
+    E --> F[("PostgreSQL")]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Repository map
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+| Path | Responsibility |
+| --- | --- |
+| [src/app](src/app) | Application pages and route groups |
+| [src/features/auth](src/features/auth) | Authentication features |
+| [src/features/school-admin](src/features/school-admin) | School operations |
+| [src/features/super-admin](src/features/super-admin) | Platform administration |
+| [src/lib](src/lib) | Supabase and shared utilities |
+| [supabase/migrations](supabase/migrations) | Database migrations |
+| [PROGRESS.md](PROGRESS.md) | Module implementation notes |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local development
 
-## Learn More
+```bash
+git clone https://github.com/shruti920/school-saas.git
+cd school-saas
+npm ci
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Configure a development Supabase project and the environment variables expected by the Supabase clients under `src/lib`. Review the migrations and seed data before applying them to a development database. Never apply unreviewed migrations to a production school database.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000. Run `npm run lint` and `npm run build` for local checks.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Data privacy
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Use synthetic student records for demos and verify role-based authorization and database policies before deploying with real school data.
