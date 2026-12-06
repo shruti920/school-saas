@@ -1,15 +1,7 @@
-import AuthGuard from "@/features/auth/guards/AuthGuard";
-import SchoolAdminLayout from "@/features/school-admin/components/layout/SchoolAdminLayout";
-import { SchoolAdminProvider } from "@/features/school-admin/contexts/SchoolAdminContext";
+import Portal from "@/components/erp/Portal";
 
-export default function SchoolAdminProtectedLayout({ children }) {
-  return (
-    <AuthGuard roles={["admin"]}>
-      <SchoolAdminProvider>
-        <SchoolAdminLayout>
-          {children}
-        </SchoolAdminLayout>
-      </SchoolAdminProvider>
-    </AuthGuard>
-  );
+export const metadata = { title: "School Admin" };
+
+export default function Layout({ children }) {
+  return <Portal roles={["admin", "accountant", "front_office", "librarian", "transport_manager"]}>{children}</Portal>;
 }

@@ -133,9 +133,9 @@
 
   --chart-1: #f65215; /* ember */
   --chart-2: #ff7a4a; /* lighter ember */
-  --chat-3: #ffa378; /* even lighter ember */
-  --chat-4: #ffccb3; /* lightest ember */
-  --chat-5: rgba(246, 82, 21, 0.2); /* ember glow */
+  --chart-3: #ffa378; /* even lighter ember */
+  --chart-4: #ffccb3; /* lightest ember */
+  --chart-5: rgba(246, 82, 21, 0.2); /* ember glow */
 
   --radius: 0.625rem;
 
@@ -205,7 +205,7 @@
   --chart-2: #ff7a4a; /* lighter ember */
   --chart-3: #ffa378; /* even lighter ember */
   --chart-4: #ffccb3; /* lightest ember */
-  --chat-5: rgba(246, 82, 21, 0.2); /* ember glow */
+  --chart-5: rgba(246, 82, 21, 0.2); /* ember glow */
 
   --radius: 0.625rem;
 
@@ -247,5 +247,22 @@
   /* Data/numbers styling */
   .numeric, .stat-number, .year, .grade, .score {
     @apply font-data tabular-nums;
+  }
+}
+/* Print only the receipt / report card when one is open. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-area,
+  #print-area * {
+    visibility: visible;
+  }
+  #print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
   }
 }

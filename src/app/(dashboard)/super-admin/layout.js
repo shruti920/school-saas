@@ -1,12 +1,7 @@
-import AuthGuard from "@/features/auth/guards/AuthGuard";
-import SuperAdminLayout from "@/features/super-admin/components/layout/SuperAdminLayout";
+import Portal from "@/components/erp/Portal";
 
-export default function SuperAdminProtectedLayout({ children }) {
-  return (
-    <AuthGuard roles={["super_admin"]}>
-      <SuperAdminLayout>
-        {children}
-      </SuperAdminLayout>
-    </AuthGuard>
-  );
+export const metadata = { title: "Super Admin" };
+
+export default function Layout({ children }) {
+  return <Portal roles={["super_admin"]}>{children}</Portal>;
 }

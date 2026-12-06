@@ -1,9 +1,14 @@
-import AuthGuard from "@/features/auth/guards/AuthGuard";
+import Portal from "@/components/erp/Portal";
+import { ChildProvider, ChildSwitcher } from "@/features/family/ChildContext";
 
-export default function StudentLayout({ children }) {
+export const metadata = { title: "Student" };
+
+export default function Layout({ children }) {
   return (
-    <AuthGuard roles={["student"]}>
-      {children}
-    </AuthGuard>
+    <ChildProvider>
+      <Portal roles={["student"]} headerExtra={<ChildSwitcher />}>
+        {children}
+      </Portal>
+    </ChildProvider>
   );
 }

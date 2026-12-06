@@ -1,9 +1,3 @@
-import AuthGuard from "@/features/auth/guards/AuthGuard";
-
 export default function DashboardLayout({ children }) {
-  return (
-    <AuthGuard>
-      {children}
-    </AuthGuard>
-  );
+  return children;
 }

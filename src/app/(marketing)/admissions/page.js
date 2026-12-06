@@ -1,5 +1,22 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import EnquiryForm from "@/features/marketing/EnquiryForm";
+
+function EnquiryFromQueryInner() {
+  const params = useSearchParams();
+  return <EnquiryForm defaultSchoolId={params.get("school") || ""} />;
+}
+
+function EnquiryFromQuery() {
+  return (
+    <Suspense fallback={<EnquiryForm />}>
+      <EnquiryFromQueryInner />
+    </Suspense>
+  );
+}
+
 export default function Admissions() {
   return (
     <div className="min-h-(--background) text-foreground font-(--font-sans)">
@@ -114,102 +131,9 @@ export default function Admissions() {
             questions and guide you through the next steps.
           </p>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              alert('Form submission would be handled here');
-            }}
-            className="max-w-4xl mx-auto bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-[rgba(255,255,255,0.1)]"
-          >
-            <div className="grid gap-6 md:grid-cols-2">
-              <div>
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Full Name</label>
-                <input
-                  type="text"
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                  placeholder="Enter your full name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Email Address</label>
-                <input
-                  type="email"
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                  placeholder="Enter your email"
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Phone Number</label>
-                <input
-                  type="tel"
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                  placeholder="Enter your phone number"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Child's Current Grade</label>
-                <select
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                >
-                  <option value="">Select current grade</option>
-                  <option value="pre-nursery">Pre-Nursery</option>
-                  <option value="nursery">Nursery</option>
-                  <option value="lkg">LKG</option>
-                  <option value="ukg">UKG</option>
-                  <option value="grade-1">Grade 1</option>
-                  <option value="grade-2">Grade 2</option>
-                  <option value="grade-3">Grade 3</option>
-                  <option value="grade-4">Grade 4</option>
-                  <option value="grade-5">Grade 5</option>
-                  <option value="grade-6">Grade 6</option>
-                  <option value="grade-7">Grade 7</option>
-                  <option value="grade-8">Grade 8</option>
-                  <option value="grade-9">Grade 9</option>
-                  <option value="grade-10">Grade 10</option>
-                  <option value="grade-11">Grade 11</option>
-                  <option value="grade-12">Grade 12</option>
-                </select>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Preferred Campus Location</label>
-                <select
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                >
-                  <option value="">Select preferred location</option>
-                  <option value="delhi">Delhi/NCR</option>
-                  <option value="mumbai">Mumbai</option>
-                  <option value="bangalore">Bangalore</option>
-                  <option value="hyderabad">Hyderabad</option>
-                  <option value="chennai">Chennai</option>
-                  <option value="kolkata">Kolkata</option>
-                  <option value="pune">Pune</option>
-                  <option value="ahmedabad">Ahmedabad</option>
-                  <option value="jaipur">Jaipur</option>
-                  <option value="lucknow">Lucknow</option>
-                  <option value="kochi">Kochi</option>
-                  <option value="goa">Goa</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <button
-                type="submit"
-                className="w-full bg-[#f65215] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-opacity mt-4"
-              >
-                Send Inquiry
-              </button>
-            </div>
-          </form>
+          <div id="enquire" className="scroll-mt-24">
+            <EnquiryFromQuery />
+          </div>
         </section>
 
         {/* FAQ Section */}

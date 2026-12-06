@@ -1,9 +1,7 @@
-import AuthGuard from "@/features/auth/guards/AuthGuard";
+import Portal from "@/components/erp/Portal";
 
-export default function TeacherLayout({ children }) {
-  return (
-    <AuthGuard roles={["teacher"]}>
-      {children}
-    </AuthGuard>
-  );
+export const metadata = { title: "Teacher" };
+
+export default function Layout({ children }) {
+  return <Portal roles={["teacher"]}>{children}</Portal>;
 }

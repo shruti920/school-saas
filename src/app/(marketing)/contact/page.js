@@ -1,5 +1,8 @@
 "use client";
 
+import EnquiryForm from "@/features/marketing/EnquiryForm";
+import CampusFinder from "@/features/marketing/CampusFinder";
+
 export default function Contact() {
   return (
     <div className="min-h-(--background) text-foreground font-(--font-sans)">
@@ -95,64 +98,7 @@ export default function Contact() {
           {/* Contact Form */}
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-[rgba(255,255,255,0.1)]">
             <h2 className="text-3xl font-(--font-display) text-white mb-6">Send Us a Message</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                alert('Message sent successfully!'); // Would integrate with backend in production
-              }}
-              className="space-y-6"
-            >
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                    placeholder="Enter your full name"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                    placeholder="Enter your email"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Subject</label>
-                  <input
-                    type="text"
-                    required
-                    className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                    placeholder="Enter subject"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Message</label>
-                <textarea
-                  rows="5"
-                  required
-                  className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215] placeholder-[#8a8b8c]/50"
-                  placeholder="Type your message here..."
-                />
-              </div>
-
-              <div className="mt-4">
-                <button
-                  type="submit"
-                  className="w-full bg-[#f65215] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition-opacity"
-                >
-                  Send Message
-                </button>
-              </div>
-            </form>
+            <EnquiryForm variant="contact" />
           </div>
 
           {/* Campus Locator */}
@@ -162,54 +108,7 @@ export default function Contact() {
               With one school per state, quality education is nearby. Select
               your state to see campus details.
             </p>
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-[#8a8b8c] mb-2">Select State</label>
-              <select
-                className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-[rgba(255,255,255,0.1)] rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-[#f65215]"
-                onChange={(e) => {
-                  alert(`Showing details for ${e.target.value}`);
-                }}
-              >
-                <option value="">Select a state</option>
-                <option value="andhra-pradesh">Andhra Pradesh</option>
-                <option value="arunachal-pradesh">Arunachal Pradesh</option>
-                <option value="assam">Assam</option>
-                <option value="bihar">Bihar</option>
-                <option value="chhattisgarh">Chhattisgarh</option>
-                <option value="goa">Goa</option>
-                <option value="gujarat">Gujarat</option>
-                <option value="haryana">Haryana</option>
-                <option value="himachal-pradesh">Himachal Pradesh</option>
-                <option value="jharkhand">Jharkhand</option>
-                <option value="karnataka">Karnataka</option>
-                <option value="kerala">Kerala</option>
-                <option value="madhya-pradesh">Madhya Pradesh</option>
-                <option value="maharashtra">Maharashtra</option>
-                <option value="manipur">Manipur</option>
-                <option value="meghalaya">Meghalaya</option>
-                <option value="mizoram">Mizoram</option>
-                <option value="nagaland">Nagaland</option>
-                <option value="odisha">Odisha</option>
-                <option value="punjab">Punjab</option>
-                <option value="rajasthan">Rajasthan</option>
-                <option value="sikkim">Sikkim</option>
-                <option value="tamil-nadu">Tamil Nadu</option>
-                <option value="telangana">Telangana</option>
-                <option value="tripura">Tripura</option>
-                <option value="uttar-pradesh">Uttar Pradesh</option>
-                <option value="uttarakhand">Uttarakhand</option>
-                <option value="west-bengal">West Bengal</option>
-                {/* Union Territories */}
-                <option value="delhi">Delhi</option>
-                <option value="puducherry">Puducherry</option>
-                <option value="chandigarh">Chandigarh</option>
-                <option value="lakshadweep">Lakshadweep</option>
-                <option value="andaman-nicobar">Andaman & Nicobar</option>
-                <option value="dadra-nagar-haveli">Dadra & Nagar Haveli</option>
-                <option value="daman-diu">Daman & Diu</option>
-                <option value="ladakh">Ladakh</option>
-              </select>
-            </div>
+            <CampusFinder />
           </div>
         </div>
       </div>

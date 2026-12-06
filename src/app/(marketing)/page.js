@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -372,20 +373,20 @@ export default function Home() {
             <div>
               <h4 className="font-[var(--font-display)] text-lg mb-4 text-white">Quick Links</h4>
               <nav className="space-y-2">
-                <a href="#" className="hover:text-white transition-opacity">Home</a>
-                <a href="#" className="hover:text-white transition-opacity">School Locator</a>
-                <a href="#" className="hover:text-white transition-opacity">Admissions</a>
-                <a href="#" className="hover:text-white transition-opacity">About</a>
-                <a href="#" className="hover:text-white transition-opacity">Contact</a>
+                <Link href="/" className="block hover:text-white transition-opacity">Home</Link>
+                <Link href="/school-locator" className="block hover:text-white transition-opacity">School Locator</Link>
+                <Link href="/admissions" className="block hover:text-white transition-opacity">Admissions</Link>
+                <Link href="/about" className="block hover:text-white transition-opacity">About</Link>
+                <Link href="/contact" className="block hover:text-white transition-opacity">Contact</Link>
               </nav>
             </div>
             <div>
               <h4 className="font-[var(--font-display)] text-lg mb-4 text-white">Resources</h4>
               <nav className="space-y-2">
-                <a href="#" className="hover:text-white transition-opacity">Curriculum</a>
-                <a href="#" className="hover:text-white transition-opacity">Fee Structure</a>
-                <a href="#" className="hover:text-white transition-opacity">Academic Calendar</a>
-                <a href="#" className="hover:text-white transition-opacity">Careers</a>
+                <Link href="/about" className="block hover:text-white transition-opacity">Curriculum</Link>
+                <Link href="/admissions" className="block hover:text-white transition-opacity">Fee Structure</Link>
+                <Link href="/login" className="block hover:text-white transition-opacity">Academic Calendar</Link>
+                <Link href="/contact" className="block hover:text-white transition-opacity">Careers</Link>
               </nav>
             </div>
             <div>
